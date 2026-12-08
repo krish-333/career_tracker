@@ -25,7 +25,9 @@ const compare = (a,b) => (b.date || '').localeCompare(a.date || '')
 function records() {
   const map = new Map((seed.interviews || []).map(row => [row.id,row]))
   for (const row of [...(seed.edits || []), ...local]) {
-    if (row.kind !== 'outreach') map.set(row.id,row)
+    if (row.kind === 'outreach') continue
+    const prior = map.get(row.id)
+    map.set(row.id, {...prior,...row})
   }
   return [...map.values()].sort(compare)
 }
@@ -69,7 +71,9 @@ function render() {
   $('#coverage').textContent = (seed.coverage || 'Distinct recipients per day · India time')
   const query = $('#search').value.toLowerCase().trim()
   const stage = $('#stage').value
+  const attendance = $('#attendanceFilter').value
   const shown = list.filter(row => (!stage || row.status === stage)
+    && (attendance === 'all' || (row.attendance || '') === attendance)
     && [row.company,row.role,row.contact,row.feedback,row.next].join(' ').toLowerCase().includes(query))
   $('#results').textContent = shown.length + ' of ' + list.length + ' records'
   $('#rows').replaceChildren(...shown.map(row => {
@@ -171,6 +175,7 @@ async function save(form, record) {
 $('#add').onclick = () => editRecord()
 $('#search').oninput = render
 $('#stage').onchange = render
+$('#attendanceFilter').onchange = render
 function openAccess(editing) {
   const form = $('#accessForm')
   form.reset()
