@@ -47,7 +47,7 @@ function render() {
   const list = records()
   const days = daily()
   const reached = days.reduce((sum, [,n]) => sum + n, 0)
-  const completed = list.filter(row => ['Completed','Next round','Background check','Offer','Rejected'].includes(row.status)).length
+  const completed = list.filter(row => row.attendance === 'Attended').length
   const scheduled = list.filter(row => row.status === 'Scheduled' && row.date >= today()).length
   const followUps = list.filter(row => row.followUp && row.followUp <= today() && !['Rejected','Declined','Missed','Offer'].includes(row.status)).length
   $('#metrics').replaceChildren(...[['Recipient-days',reached],['Confirmed interviews',completed],['Upcoming',scheduled],['Follow-ups due',followUps]].map(([label,count]) => {
@@ -82,10 +82,11 @@ function render() {
     const badge = node('span',row.status,'badge')
     badge.dataset.status = row.status
     status.append(badge)
+    const attendance = node('td',row.attendance || 'Unconfirmed')
     const next = node('td',row.next || '—','next')
     if (row.followUp) next.append(node('small','Follow up ' + pretty(row.followUp)))
     const actions = node('td')
-    const edit = node('button','Open')
+    const edit = node('button','Edit')
     edit.setAttribute('aria-label','Open '+row.company+' interview')
     edit.addEventListener('click', () => editRecord(row))
     actions.append(edit)
@@ -96,7 +97,7 @@ function render() {
       source.rel = 'noreferrer'
       actions.append(source)
     }
-    tr.append(employer,date,status,next,actions)
+    tr.append(employer,date,status,attendance,next,actions)
     return tr
   }))
   $('#empty').hidden = !!shown.length
@@ -104,6 +105,7 @@ function render() {
   $('#storage').textContent = seed.live ? 'Updates saved to Google Sheets' : 'Updates saved on this device'
   $('#unlock').hidden = !!seed.interviews
   $('#lock').hidden = !seed.interviews
+  $('#changeKey').hidden = !seed.interviews
   $('#sheet').hidden = !seed.sheetUrl
   if (seed.sheetUrl) $('#sheet').href = seed.sheetUrl
   $('#contacts').replaceChildren(...(seed.contacts || []).map(contact => option([contact.name,contact.company].filter(Boolean).join(' · '),contact.email)))
@@ -166,7 +168,17 @@ async function save(form, record) {
 $('#add').onclick = () => editRecord()
 $('#search').oninput = render
 $('#stage').onchange = render
-$('#unlock').onclick = () => { $('#accessForm').reset(); $('#access').showModal() }
+function openAccess(editing) {
+  const form = $('#accessForm')
+  form.reset()
+  form.querySelector('.form-status').textContent = ''
+  $('#accessTitle').textContent = editing ? 'Edit saved access key' : 'Unlock Gmail history'
+  $('#accessSubmit').textContent = editing ? 'Verify and save' : 'Unlock'
+  $('#keyHelp').hidden = !editing
+  $('#access').showModal()
+}
+$('#unlock').onclick = () => openAccess(false)
+$('#changeKey').onclick = () => openAccess(true)
 $('#lock').onclick = () => { seed = {}; key = ''; sessionStorage.removeItem('career-tracker-key'); render() }
 $('#log').onclick = () => {
   const form = $('#outreachForm')
