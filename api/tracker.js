@@ -94,9 +94,12 @@ export default async function handler(req, res) {
     if (!record || Array.isArray(record) || !/^[a-zA-Z0-9_-]{1,100}$/.test(record.id || '')) {
       return res.status(400).json({error:'Invalid interview record.'})
     }
-    const fields = ['email','company','role','date','time','round','status','contact','feedback','next','followUp','source']
+    const fields = ['email','attendance','company','role','date','time','round','status','contact','feedback','next','followUp','source']
     const clean = Object.fromEntries(fields.map(field => [field, String(record[field] ?? '').trim()]))
     const outreach = record.kind === 'outreach'
+    if (!['','Attended','Did not attend'].includes(clean.attendance)) {
+      return res.status(400).json({error:'Choose a valid attendance status.'})
+    }
     if (outreach ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email) || !/^\d{4}-\d{2}-\d{2}$/.test(clean.date)
       : !clean.company || !clean.status || fields.some(field => clean[field].length > 3000)) {
       return res.status(400).json({error:'Enter a company and status. Keep each field under 3,000 characters.'})
