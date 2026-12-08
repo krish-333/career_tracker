@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Career Tracker</title>
 <link rel="stylesheet" href="/styles.css">
-<script src="/app.js" type="module"></script>
+<script src="/app.js?v=attendance-2" type="module"></script>
 </head>
 <body>
 <header><div class="header"><a class="brand" href="/">Career<span>Tracker</span></a><div class="header-actions"><button id="unlock">Unlock history</button><button id="changeKey" hidden>Edit access key</button><button id="lock" hidden>Lock</button></div></div></header>
@@ -14,7 +14,7 @@
 <section class="intro"><div><p class="eyebrow">JOB SEARCH</p><h1>Outreach &amp; interviews</h1><p id="connection" role="status">Open your history or start a tracker in this browser.</p></div><button class="primary" id="add">+ Add interview</button></section>
 <div class="metrics" id="metrics"></div>
 <section class="panel chart-panel"><div class="panel-head"><div><h2>Daily outreach</h2><p id="coverage">Distinct recipients per day · India time</p></div><button id="log">+ Log outreach</button></div><div id="days" class="days"></div></section>
-<section class="panel"><div class="panel-head"><div><h2>Interviews</h2><p id="results"></p></div><div class="filters"><input type="search" id="search" placeholder="Search company, role or contact" aria-label="Search interviews"><select id="stage" aria-label="Filter by status"></select></div></div><div class="table-wrap"><table><thead><tr><th>Company &amp; role</th><th>Date &amp; round</th><th>Status</th><th>Attendance</th><th>Next step</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty" class="empty" hidden>No interviews match this view.</p></section>
+<section class="panel"><div class="panel-head"><div><h2>Interviews</h2><p id="results"></p></div><div class="filters"><input type="search" id="search" placeholder="Search company, role or contact" aria-label="Search interviews"><select id="stage" aria-label="Filter by status"></select><select id="attendanceFilter" aria-label="Filter by attendance"><option value="all">All attendance</option><option>Attended</option><option>Did not attend</option><option value="">Unconfirmed</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Company &amp; role</th><th>Date &amp; round</th><th>Status</th><th>Attendance</th><th>Next step</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty" class="empty" hidden>No interviews match this view.</p></section>
 <footer><a id="sheet" target="_blank" rel="noreferrer" hidden>Open contact sheet ↗</a><span id="storage"></span></footer>
 </main>
 <dialog id="editor"><form id="interview"><div class="dialog-head"><h2 id="editorTitle">Add interview</h2><button type="button" data-close aria-label="Close">×</button></div><div class="fields">
