@@ -1,0 +1,62 @@
+:root{font:15px/1.5 Inter,system-ui,sans-serif;color:#152425;background:#f2f5f3;--accent:#08634d;--border:#dce6e0;--muted:#536660}
+*{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+header{background:#fff;border-bottom:1px solid var(--border)}
+.header,main{max-width:1190px;margin:auto;padding-inline:24px}
+.header{height:68px;display:flex;align-items:center;justify-content:space-between}
+.brand{text-decoration:none;color:#142a24;font-weight:800;font-size:21px;letter-spacing:-.05em}
+.brand span{color:var(--accent);margin-left:4px}
+a{color:var(--accent)}
+main{padding-top:39px;padding-bottom:28px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(31px,5vw,48px);line-height:1.1;letter-spacing:-.062em;margin:.18em 0 .26em}
+h2{font-size:20px;letter-spacing:-.035em}
+p,small,footer{color:var(--muted)}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.15em;color:var(--accent)}
+.intro,.panel-head,.dialog-head,.filters{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:27px 0 18px}
+.metric,.panel{background:#fff;border:1px solid var(--border);border-radius:16px}
+.metric{padding:17px 20px}
+.metric p{font-weight:600;font-size:13px}
+.metric strong{font-size:32px;letter-spacing:-.06em;color:#124333}
+.panel{overflow:hidden;margin-bottom:18px}
+.panel-head{padding:19px 21px}
+.panel-head p{font-size:13px}
+button,input,textarea,select{font:inherit}
+button{color:#17372c;background:#fff;border:1px solid #c9d8d0;border-radius:8px;padding:7px 12px;font-weight:650;white-space:nowrap;cursor:pointer}
+button:hover{background:#eaf3ee}
+button:disabled{opacity:.55;cursor:wait}
+.primary{background:var(--accent);color:white;border-color:var(--accent);padding:9px 15px}
+.primary:hover{background:#07523f}
+input,select,textarea{color:inherit;border:1px solid #cdd9d2;background:#fff;padding:8px 9px;border-radius:8px;min-width:0}
+textarea{resize:vertical;min-height:70px}
+:focus-visible{outline:2px solid #16805f;outline-offset:3px}
+.days{max-height:230px;overflow:auto;padding:0 21px 17px;display:grid;gap:7px}
+.day{display:grid;grid-template-columns:108px 1fr 45px;align-items:center;gap:12px;font-size:13px}
+.day strong{text-align:right;font-variant-numeric:tabular-nums}
+.track{height:8px;background:#e8f1ed;border-radius:20px}
+.bar{background:#238462;border-radius:20px;height:100%}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:690px;text-align:left}
+th{background:#f2f7f4;color:#4c5e58;font-size:12px;font-weight:700}
+td,th{border-top:1px solid var(--border);padding:11px 14px;vertical-align:middle}
+td:first-child,th:first-child{padding-left:21px}
+td{font-size:13px}
+td small,.source{display:block;margin-top:3px}
+.next{max-width:250px;overflow-wrap:anywhere}
+.badge{display:inline-block;background:#edf1ef;color:#42534c;padding:3px 8px;border-radius:14px;font-weight:700;font-size:11px;white-space:nowrap}
+.badge[data-status="Rejected"],.badge[data-status="Missed"]{background:#faeae7;color:#8b3026}
+.badge[data-status="Scheduled"],.badge[data-status="Next round"]{background:#dfeafa;color:#184d81}
+.badge[data-status="Completed"],.badge[data-status="Offer"],.badge[data-status="Background check"]{background:#e1f3e8;color:#125d43}
+.empty{padding:13px 21px;text-align:center}
+footer{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+dialog{border:1px solid var(--border);border-radius:16px;padding:22px;width:min(580px,calc(100% - 24px));color:inherit;max-height:90vh}
+dialog::backdrop{background:#10282080}
+.dialog-head{margin-bottom:15px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.wide{grid-column:1/-1}
+.form-status{margin:9px 0;color:#854235}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:680px){main,.header{padding-inline:13px}main{padding-top:23px}.intro,.panel-head{align-items:flex-start;flex-wrap:wrap}.metrics{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:17px}.metric{padding:12px}.metric strong{font-size:27px}.filters{width:100%;flex-wrap:wrap}.filters input{flex:1;min-width:140px}}
