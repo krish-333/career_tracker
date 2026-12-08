@@ -1,5 +1,6 @@
 import { gunzipSync } from 'node:zlib'
-import { createSign, timingSafeEqual, createHash } from 'node:crypto'
+import { createSign, randomUUID } from 'node:crypto'
+import { get, list, put } from '@vercel/blob'
 
 const google = 'https://sheets.googleapis.com/v4/spreadsheets/'
 const account = process.env.TRACKER_GOOGLE_SERVICE_ACCOUNT
@@ -7,7 +8,49 @@ const spreadsheet = process.env.TRACKER_SHEET_ID
 const journal = "'Tracker Updates'!A:A"
 const tabs = () => (process.env.TRACKER_CONTACT_TABS || '').split(',').map(tab => tab.trim()).filter(Boolean)
 const googleReady = Boolean(account && spreadsheet)
-const digest = value => createHash('sha256').update(value).digest()
+const blobReady = Boolean(process.env.BLOB_READ_WRITE_TOKEN)
+const journalPrefix = 'interview-edits/'
+
+async function readBlobEdits() {
+  const entries = []
+  let cursor
+  do {
+    const page = await list({prefix:journalPrefix, cursor, limit:1000})
+    entries.push(...page.blobs)
+    cursor = page.hasMore ? page.cursor : undefined
+  } while (cursor)
+
+  // Fetch only the latest saved edit for each record.
+  const latest = new Map()
+  for (const blob of entries.sort((a,b) => a.pathname.localeCompare(b.pathname))) {
+    latest.set(blob.pathname.split('/')[1], blob)
+  }
+  const edits = []
+  const blobs = [...latest.values()]
+  for (let start = 0; start < blobs.length; start += 12) {
+    const batch = await Promise.all(blobs.slice(start, start + 12).map(async blob => {
+      const file = await get(blob.pathname, {access:'private', useCache:false})
+      if (!file || file.statusCode !== 200) throw new Error('Could not read a saved edit')
+      return new Response(file.stream).json()
+    }))
+    edits.push(...batch)
+  }
+  return edits
+}
+
+function mergeImports(seed, incoming) {
+  const interviews = new Map((seed.interviews || []).map(row => [row.id,row]))
+  for (const row of incoming.interviews || []) {
+    interviews.set(row.id, {...interviews.get(row.id), ...row})
+  }
+  const recipients = {...(seed.recipients || {})}
+  const days = {...(seed.days || {})}
+  for (const [date, addresses] of Object.entries(incoming.recipients || {})) {
+    recipients[date] = [...new Set([...(recipients[date] || []), ...addresses])]
+    days[date] = recipients[date].length
+  }
+  return {...seed, interviews:[...interviews.values()], recipients, days}
+}
 let cachedToken
 
 async function token() {
@@ -67,29 +110,32 @@ function parseContacts(tables) {
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store')
-  const supplied = req.headers.authorization || ''
-  const access = process.env.TRACKER_ACCESS_KEY
-  if (!access) return res.status(503).json({error:'Private data connection is unavailable.'})
-  if (!timingSafeEqual(digest(supplied), digest('Bearer ' + access))) {
-    return res.status(401).json({error:'Enter your tracker access key.'})
+  // The project must enforce Vercel Authentication on every deployment URL.
+  if (process.env.VERCEL !== '1') {
+    return res.status(503).json({error:'The tracker requires its protected Vercel deployment.'})
   }
   try {
     if (req.method === 'GET') {
       const packed = process.env.TRACKER_SEED_GZIP
       const raw = packed ? gunzipSync(Buffer.from(packed, 'base64')).toString('utf8') : process.env.TRACKER_SEED
-      const seed = JSON.parse(raw || '{}')
-      if (!googleReady) return res.json({...seed, live:false})
+      const incoming = JSON.parse(process.env.TRACKER_GMAIL_UPDATES || '{}')
+      const seed = mergeImports(JSON.parse(raw || '{}'), incoming)
+      const blobEdits = blobReady ? await readBlobEdits() : []
+      if (!googleReady) return res.json({...seed, live:blobReady, edits:blobEdits})
       const ranges = [journal, ...tabs().map(tab => "'" + tab.replaceAll("'", "''") + "'!A:Z")]
       const query = new URLSearchParams(ranges.map(range => ['ranges', range]))
       const {valueRanges = []} = await sheets('/values:batchGet?' + query)
       const [events, ...contacts] = valueRanges
-      return res.json({...seed, live:true, edits:parseRecords(events?.values || []), contacts:parseContacts(contacts)})
+      return res.json({...seed, live:true, edits:[...parseRecords(events?.values || []), ...blobEdits], contacts:parseContacts(contacts)})
     }
     if (req.method !== 'POST') {
       res.setHeader('Allow', 'GET, POST')
       return res.status(405).json({error:'Unsupported method.'})
     }
-    if (!googleReady) return res.status(503).json({error:'Sheets writeback is unavailable.'})
+    if (req.headers.origin !== 'https://' + req.headers.host) {
+      return res.status(403).json({error:'Open the tracker to save changes.'})
+    }
+    if (!googleReady && !blobReady) return res.status(503).json({error:'Online storage is unavailable.'})
     const {record} = req.body || {}
     if (!record || Array.isArray(record) || !/^[a-zA-Z0-9_-]{1,100}$/.test(record.id || '')) {
       return res.status(400).json({error:'Invalid interview record.'})
@@ -108,9 +154,14 @@ export default async function handler(req, res) {
     if (outreach) clean.kind = 'outreach'
     const cell = JSON.stringify(clean)
     if (cell.length > 40000) return res.status(400).json({error:'This record is too large.'})
-    await sheets('/values/' + encodeURIComponent(journal) + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', {
-      method:'POST', body:JSON.stringify({values:[[cell]]})
-    })
+    if (blobReady) {
+      const pathname = journalPrefix + clean.id + '/' + new Date().toISOString() + '-' + randomUUID() + '.json'
+      await put(pathname, cell, {access:'private', addRandomSuffix:false, contentType:'application/json'})
+    } else {
+      await sheets('/values/' + encodeURIComponent(journal) + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', {
+        method:'POST', body:JSON.stringify({values:[[cell]]})
+      })
+    }
     return res.json({record:clean})
   } catch {
     return res.status(502).json({error:'The data service could not be reached. Your entry is still open so you can retry.'})
