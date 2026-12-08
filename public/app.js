@@ -90,8 +90,11 @@ function render() {
     edit.setAttribute('aria-label','Open '+row.company+' interview')
     edit.addEventListener('click', () => editRecord(row))
     actions.append(edit)
-    if (/^https:\/\/mail\.google\.com\//.test(row.source || '')) {
-      const source = node('a','Gmail','source')
+    const sourceUrl = row.source || ''
+    const sourceLabel = /^https:\/\/mail\.google\.com\//.test(sourceUrl) ? 'Gmail'
+      : /^https:\/\/www\.google\.com\/calendar\/event\?/.test(sourceUrl) ? 'Calendar' : ''
+    if (sourceLabel) {
+      const source = node('a',sourceLabel,'source')
       source.href = row.source
       source.target = '_blank'
       source.rel = 'noreferrer'
