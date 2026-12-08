@@ -10,7 +10,7 @@ Import this repository into Vercel as an Other project, or deploy its files
 directly. Use Node.js 22. The static dashboard and the server-side endpoint live
 in `public/` and `api/`.
 
-Set `TRACKER_ACCESS_KEY` to a long random value for access to the private API.
+Enable Vercel Authentication with **All Deployments** protection before deployment. The private API relies on Vercel to authorize every URL. Connect a private Vercel Blob store for shared edits.
 Optionally supply the historical snapshot as `TRACKER_SEED` (JSON) or
 `TRACKER_SEED_GZIP` (gzip-compressed JSON encoded as base64). Never commit
 these settings or Gmail data to source control.
@@ -29,5 +29,4 @@ these settings or Gmail data to source control.
 | `TRACKER_SHEET_ID` | ID of the existing contact workbook |
 | `TRACKER_CONTACT_TABS` | Comma-separated contact tab names, excluding the journal |
 
-Until Sheets writeback is connected, records edited through the dashboard
-are saved in the current browser. Gmail history is a point-in-time import.
+Dashboard edits use private Blob storage when connected, then Sheets if Blob is unavailable. The browser retains edits when neither is configured. The automated Gmail import supplies incremental changes in the server-only `TRACKER_GMAIL_UPDATES` JSON environment variable.
