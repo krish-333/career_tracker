@@ -3,7 +3,7 @@ const stages = ['Scheduled','Attendance unconfirmed','Completed','Next round','A
 const dateFormat = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'})
 const today = () => dateFormat.format(new Date())
 const browserStore = 'career-tracker-edits-v1'
-let key = sessionStorage.getItem('career-tracker-key') || ''
+sessionStorage.removeItem('career-tracker-key')
 let seed = {}
 let local
 try { local = JSON.parse(localStorage.getItem(browserStore) || '[]') } catch { local = [] }
@@ -108,11 +108,8 @@ function render() {
     return tr
   }))
   $('#empty').hidden = !!shown.length
-  $('#connection').textContent = seed.live ? 'Google Sheets connected · Gmail history imported' : seed.interviews ? 'Gmail history loaded · New entries saved in this browser' : 'Unlock your Gmail history or log new entries in this browser.'
-  $('#storage').textContent = seed.live ? 'Updates saved to Google Sheets' : 'Updates saved on this device'
-  $('#unlock').hidden = !!seed.interviews
-  $('#lock').hidden = !seed.interviews
-  $('#changeKey').hidden = !seed.interviews
+  $('#connection').textContent = seed.live ? 'Gmail history loaded · Edits sync across devices' : seed.interviews ? 'Gmail history loaded · New entries saved in this browser' : 'Loading interview history…'
+  $('#storage').textContent = seed.live ? 'Updates saved online' : 'Updates saved on this device'
   $('#sheet').hidden = !seed.sheetUrl
   if (seed.sheetUrl) $('#sheet').href = seed.sheetUrl
   $('#contacts').replaceChildren(...(seed.contacts || []).map(contact => option([contact.name,contact.company].filter(Boolean).join(' · '),contact.email)))
@@ -128,20 +125,30 @@ function editRecord(row = {}) {
   form.querySelector('.form-status').textContent = ''
   $('#editor').showModal()
 }
-async function request(method, accessKey, payload) {
+async function request(method, payload) {
   const result = await fetch('/api/tracker', {
-    method, headers:{authorization:'Bearer ' + accessKey, 'content-type':'application/json'},
+    method, headers:{'content-type':'application/json'},
     ...(payload ? {body:JSON.stringify(payload)} : {})
   })
-  const data = await result.json()
+  const data = await result.json().catch(() => ({}))
   if (!result.ok) throw Error(data.error || 'The tracker is unavailable.')
   return data
 }
-async function unlock(accessKey) {
-  const data = await request('GET', accessKey)
-  seed = data
-  key = accessKey
-  sessionStorage.setItem('career-tracker-key', accessKey)
+async function loadHistory() {
+  seed = await request('GET')
+  render()
+  if (!seed.live || !local.length) return
+
+  const remoteIds = new Set((seed.edits || []).map(row => row.id))
+  for (const row of [...local]) {
+    if (!remoteIds.has(row.id)) {
+      const response = await request('POST', {record:row})
+      seed.edits = [...(seed.edits || []),response.record]
+    }
+    const remaining = local.filter(edit => edit.id !== row.id)
+    localStorage.setItem(browserStore, JSON.stringify(remaining))
+    local = remaining
+  }
   render()
 }
 async function save(form, record) {
@@ -153,7 +160,7 @@ async function save(form, record) {
   status.textContent = 'Saving…'
   try {
     if (seed.live) {
-      const response = await request('POST',key,{record})
+      const response = await request('POST',{record})
       seed.edits = [...(seed.edits || []),response.record]
       const remaining = local.filter(row => row.id !== record.id)
       localStorage.setItem(browserStore,JSON.stringify(remaining))
@@ -176,18 +183,6 @@ $('#add').onclick = () => editRecord()
 $('#search').oninput = render
 $('#stage').onchange = render
 $('#attendanceFilter').onchange = render
-function openAccess(editing) {
-  const form = $('#accessForm')
-  form.reset()
-  form.querySelector('.form-status').textContent = ''
-  $('#accessTitle').textContent = editing ? 'Edit saved access key' : 'Unlock Gmail history'
-  $('#accessSubmit').textContent = editing ? 'Verify and save' : 'Unlock'
-  $('#keyHelp').hidden = !editing
-  $('#access').showModal()
-}
-$('#unlock').onclick = () => openAccess(false)
-$('#changeKey').onclick = () => openAccess(true)
-$('#lock').onclick = () => { seed = {}; key = ''; sessionStorage.removeItem('career-tracker-key'); render() }
 $('#log').onclick = () => {
   const form = $('#outreachForm')
   form.reset()
@@ -208,13 +203,5 @@ $('#outreachForm').onsubmit = event => {
   const fields = Object.fromEntries(new FormData(event.currentTarget))
   save(event.currentTarget,{...fields,id:crypto.randomUUID(),kind:'outreach'})
 }
-$('#accessForm').onsubmit = async event => {
-  event.preventDefault()
-  const form = event.currentTarget
-  const status = form.querySelector('.form-status')
-  status.textContent = 'Loading…'
-  try { await unlock(form.elements.key.value.trim()); status.textContent = ''; $('#access').close() }
-  catch(error) { status.textContent = error.message }
-}
 render()
-if (key) unlock(key).catch(error => { $('#connection').textContent = error.message })
+loadHistory().catch(error => { $('#connection').textContent = error.message })
