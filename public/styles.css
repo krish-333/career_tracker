@@ -60,3 +60,35 @@ label{display:grid;gap:4px;font-size:13px;font-weight:700}
 .form-status{margin:9px 0;color:#854235}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:680px){main,.header{padding-inline:13px}main{padding-top:23px}.intro,.panel-head{align-items:flex-start;flex-wrap:wrap}.metrics{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:17px}.metric{padding:12px}.metric strong{font-size:27px}.filters{width:100%;flex-wrap:wrap}.filters input{flex:1;min-width:140px}}
+
+:root{background:#f5f6fa;color:#151a2a;--accent:#194b92;--border:#dfe4ed;--muted:#525e72}
+header{position:sticky;top:0;z-index:1}
+.header nav{display:flex;gap:6px}
+.header nav button{border-color:transparent;color:var(--muted);background:transparent}
+.header nav [aria-current]{background:#e9f0fb;color:var(--accent)}
+.brand,.metric strong{color:#172c50}
+.primary:hover{background:#12396f}
+.intro{margin-bottom:24px}
+.overview-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.overview-grid .panel{padding:20px}
+.overview-grid .empty{text-align:left;padding-inline:0}
+.action-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid var(--border)}
+.action-item:first-child{margin-top:12px}
+.action-item small{display:block}
+.action-item div{min-width:0;overflow-wrap:anywhere}
+.dialog-actions{display:flex;justify-content:flex-end;gap:10px}
+#notice{position:fixed;bottom:20px;right:20px;padding:10px 16px;border-radius:8px;background:#172c50;color:white;z-index:2}
+.panel-head .filters{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:680px){
+  .header{height:auto;min-height:64px;flex-wrap:wrap;padding-block:8px;gap:4px}
+  .header nav button{padding-inline:8px}
+  .overview-grid{grid-template-columns:1fr;gap:0}
+  .panel-head .filters{justify-content:flex-start}
+  table{min-width:0}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody,tr,td{display:block}
+  tr{border-top:1px solid var(--border);padding:10px 14px}
+  td,td:first-child{border:0;padding:3px 0}
+  .next{max-width:none}
+  .source{display:inline-block;margin-left:10px}
+}

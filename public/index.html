@@ -6,15 +6,20 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Career Tracker</title>
 <link rel="stylesheet" href="/styles.css">
-<script src="/app.js?v=direct-dashboard" type="module"></script>
+<script src="/app.js?v=workspace-1" type="module"></script>
 </head>
 <body>
-<header><div class="header"><a class="brand" href="/">Career<span>Tracker</span></a></div></header>
+<header><div class="header"><a class="brand" href="/">Career<span>Tracker</span></a><nav aria-label="Workspace"><button data-view="overview">Overview</button><button data-view="interviews">Interviews</button><button data-view="outreach">Outreach</button></nav></div></header>
 <main>
-<section class="intro"><div><p class="eyebrow">JOB SEARCH</p><h1>Outreach &amp; interviews</h1><p id="connection" role="status">Loading interview history…</p></div><button class="primary" id="add">+ Add interview</button></section>
+<section class="intro"><div><h1 id="viewTitle">Career overview</h1><p id="connection" role="status">Loading interview history…</p></div><button class="primary" id="add">+ Add interview</button></section>
 <div class="metrics" id="metrics"></div>
-<section class="panel chart-panel"><div class="panel-head"><div><h2>Daily outreach</h2><p id="coverage">Distinct recipients per day · India time</p></div><button id="log">+ Log outreach</button></div><div id="days" class="days"></div></section>
-<section class="panel"><div class="panel-head"><div><h2>Interviews</h2><p id="results"></p></div><div class="filters"><input type="search" id="search" placeholder="Search company, role or contact" aria-label="Search interviews"><select id="stage" aria-label="Filter by status"></select><select id="attendanceFilter" aria-label="Filter by attendance"><option value="all">All attendance</option><option>Attended</option><option>Did not attend</option><option value="">Unconfirmed</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Company &amp; role</th><th>Date &amp; round</th><th>Status</th><th>Attendance</th><th>Next step</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty" class="empty" hidden>No interviews match this view.</p></section>
+<div class="overview-grid" id="overview">
+<section class="panel"><h2>Follow-ups</h2><p>Due dates and completed interviews awaiting a next step.</p><div id="followups"></div></section>
+<section class="panel"><h2>Upcoming interviews</h2><div id="upcoming"></div></section>
+</div>
+<p id="notice" role="status" hidden></p>
+<section class="panel chart-panel" id="outreachView" hidden><div class="panel-head"><div><h2>Daily outreach</h2><p id="coverage">Distinct recipients per day · India time</p></div><div class="filters"><select id="period" aria-label="Outreach period"><option value="30">Last 30 days</option><option value="7">Last 7 days</option><option value="0">All time</option></select><button id="log">+ Log outreach</button></div></div><div id="days" class="days"></div></section>
+<section class="panel" id="interviewsView" hidden><div class="panel-head"><div><h2>Interview history</h2><p id="results"></p></div><div class="filters"><input type="search" id="search" placeholder="Search company, role or contact" aria-label="Search interviews"><select id="month" aria-label="Interview month"><option value="">All months</option></select><select id="stage" aria-label="Filter by status"></select><select id="attendanceFilter" aria-label="Filter by attendance"><option value="all">All attendance</option><option>Attended</option><option>Did not attend</option><option value="">Unconfirmed</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Company &amp; role</th><th>Date &amp; round</th><th>Status</th><th>Attendance</th><th>Next step</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty" class="empty" hidden>No interviews match this view.</p></section>
 <footer><a id="sheet" target="_blank" rel="noreferrer" hidden>Open contact sheet ↗</a><span id="storage"></span></footer>
 </main>
 <dialog id="editor"><form id="interview"><div class="dialog-head"><h2 id="editorTitle">Add interview</h2><button type="button" data-close aria-label="Close">×</button></div><div class="fields">
@@ -25,7 +30,7 @@
 <label class="wide">How it went / feedback<textarea name="feedback" maxlength="3000"></textarea></label>
 <label class="wide">Next round promised / next step<textarea name="next" maxlength="3000"></textarea></label>
 <label class="wide">Gmail thread or evidence URL<input name="source" type="url" maxlength="1000"></label>
-</div><p class="form-status" role="status"></p><button class="primary">Save interview</button></form></dialog>
+</div><p class="form-status" role="status"></p><div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="primary">Save interview</button></div></form></dialog>
 <dialog id="outreach"><form id="outreachForm"><div class="dialog-head"><h2>Log outreach</h2><button type="button" data-close aria-label="Close">×</button></div><div class="fields"><label>Date (IST)<input name="date" type="date" required></label><label>Recipient email<input name="email" type="email" required list="contacts"></label></div><p class="form-status" role="status"></p><button class="primary">Save outreach</button></form></dialog>
 </body>
 </html>
